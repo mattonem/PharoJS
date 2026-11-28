@@ -37,10 +37,14 @@ jobs:
       - name: Configure Firefox launcher
         run: |
           firefox_path="$(command -v firefox)"
-          printf '#!/bin/sh\nunset LD_LIBRARY_PATH\nexec "%s" "$@"\n' "$firefox_path" \
+          printf '#!/bin/sh\nunset LD_LIBRARY_PATH\nexec "%s" --headless "$@"\n' "$firefox_path" \
             > "$RUNNER_TEMP/firefox-for-xdg-open"
           chmod +x "$RUNNER_TEMP/firefox-for-xdg-open"
           "$RUNNER_TEMP/firefox-for-xdg-open" --version
+          printf '#!/bin/sh\nexec "%s" "$@"\n' "$RUNNER_TEMP/firefox-for-xdg-open" \
+            > "$RUNNER_TEMP/xdg-open"
+          chmod +x "$RUNNER_TEMP/xdg-open"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - uses: actions/setup-node@v3
         with:
           node-version: 20
@@ -53,6 +57,9 @@ jobs:
         with:
           smalltalk-image: 'Pharo64-13'
       - run: smalltalkci -s ${{ steps.smalltalkci.outputs.smalltalk-image }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BROWSER: ${{ runner.temp }}/firefox-for-xdg-open
         name: run tests
         shell: bash
         timeout-minutes: 15

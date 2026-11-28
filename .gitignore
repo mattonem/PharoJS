@@ -4,4 +4,5 @@ HTML/**/index.js
 HTML/**/node_modules/
 HTML/**/package.json
 HTML/**/package-lock.json
-
+*.log
+Pharo64-13.xml

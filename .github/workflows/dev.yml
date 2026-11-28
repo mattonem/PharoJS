@@ -26,11 +26,25 @@ jobs:
         id: smalltalkci
         with:
           smalltalk-image: 'Pharo64-13'
-          cache: 'smalltalk-image'
+      - name: Install Chrome dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ca-certificates fonts-liberation libasound2t64 libatk-bridge2.0-0 \
+            libatk1.0-0 libc6 libcairo2 libcups2 libdbus-1-3 libexpat1 \
+            libfontconfig1 libgbm1 libgcc1 libglib2.0-0 libgtk-3-0 libnspr4 \
+            libnss3 libpango-1.0-0 libpangocairo-1.0-0 libstdc++6 libx11-6 \
+            libx11-xcb1 libxcb1 libxcomposite1 libxcursor1 libxdamage1 \
+            libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 libxss1 libxtst6 \
+            lsb-release wget xdg-utils
       - uses: browser-actions/setup-chrome@v1
-        with:
-          cache: 'chrome-version'
-      - run: chromium --version
+      - name: Configure Chrome launcher
+        run: |
+          chrome_path="$(command -v chrome)"
+          printf '#!/bin/sh\nunset LD_LIBRARY_PATH\nexec "%s" --no-sandbox "$@"\n' "$chrome_path" \
+            > "$RUNNER_TEMP/chrome-for-xdg-open"
+          chmod +x "$RUNNER_TEMP/chrome-for-xdg-open"
+          "$RUNNER_TEMP/chrome-for-xdg-open" --version
       - uses: actions/setup-node@v3
         with:
           node-version: 20
@@ -41,6 +55,7 @@ jobs:
         uses: Wandalen/wretry.action@master
         env: 
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BROWSER: ${{ runner.temp }}/chrome-for-xdg-open
         with:
           action: coactions/setup-xvfb@v1.0.1
           with: |

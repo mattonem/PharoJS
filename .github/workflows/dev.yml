@@ -26,7 +26,7 @@ jobs:
         id: smalltalkci
         with:
           smalltalk-image: 'Pharo64-13'
-      - name: Install Chrome dependencies
+      - name: Install Firefox dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -37,14 +37,14 @@ jobs:
             libx11-xcb1 libxcb1 libxcomposite1 libxcursor1 libxdamage1 \
             libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 libxss1 libxtst6 \
             lsb-release wget xdg-utils
-      - uses: browser-actions/setup-chrome@v1
-      - name: Configure Chrome launcher
+      - uses: browser-actions/setup-firefox@v1
+      - name: Configure Firefox launcher
         run: |
-          chrome_path="$(command -v chrome)"
-          printf '#!/bin/sh\nunset LD_LIBRARY_PATH\nexec "%s" --no-sandbox "$@"\n' "$chrome_path" \
-            > "$RUNNER_TEMP/chrome-for-xdg-open"
-          chmod +x "$RUNNER_TEMP/chrome-for-xdg-open"
-          "$RUNNER_TEMP/chrome-for-xdg-open" --version
+          firefox_path="$(command -v firefox)"
+          printf '#!/bin/sh\nunset LD_LIBRARY_PATH\nexec "%s" "$@"\n' "$firefox_path" \
+            > "$RUNNER_TEMP/firefox-for-xdg-open"
+          chmod +x "$RUNNER_TEMP/firefox-for-xdg-open"
+          "$RUNNER_TEMP/firefox-for-xdg-open" --version
       - uses: actions/setup-node@v3
         with:
           node-version: 20
@@ -55,7 +55,7 @@ jobs:
         uses: Wandalen/wretry.action@master
         env: 
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BROWSER: ${{ runner.temp }}/chrome-for-xdg-open
+          BROWSER: ${{ runner.temp }}/firefox-for-xdg-open
         with:
           action: coactions/setup-xvfb@v1.0.1
           with: |

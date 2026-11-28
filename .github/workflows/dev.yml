@@ -37,7 +37,7 @@ jobs:
       - name: Configure Firefox launcher
         run: |
           firefox_path="$(command -v firefox)"
-          printf '#!/bin/sh\nunset LD_LIBRARY_PATH\nexec "%s" --headless "$@"\n' "$firefox_path" \
+          printf '#!/bin/sh\nunset LD_LIBRARY_PATH\nprofile="$(mktemp -d)" || exit 1\nexec "%s" --headless --no-remote --profile "$profile" "$@"\n' "$firefox_path" \
             > "$RUNNER_TEMP/firefox-for-xdg-open"
           chmod +x "$RUNNER_TEMP/firefox-for-xdg-open"
           "$RUNNER_TEMP/firefox-for-xdg-open" --version

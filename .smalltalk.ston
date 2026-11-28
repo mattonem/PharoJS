@@ -10,6 +10,6 @@ SmalltalkCISpec {
     'scripts/setup.st'
   ],
   #testing : { 
-    #packages : [ 'PharoJs-Examples.*', 'PharoJs-Bridge.*', 'PharoJs-Exporter.*' ]
+    #packages : [ 'PharoJs-Base-Exporter.*' ]
   }
 }

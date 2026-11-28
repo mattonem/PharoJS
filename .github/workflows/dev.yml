@@ -22,10 +22,6 @@ jobs:
       - uses: actions/checkout@v3
         with:
           fetch-depth: 0
-      - uses: hpi-swa/setup-smalltalkCI@v1
-        id: smalltalkci
-        with:
-          smalltalk-image: 'Pharo64-13'
       - name: Install Firefox dependencies
         run: |
           sudo apt-get update
@@ -51,17 +47,15 @@ jobs:
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
 
-      - name: run tests
-        uses: Wandalen/wretry.action@master
-        env: 
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BROWSER: ${{ runner.temp }}/firefox-for-xdg-open
+      - uses: hpi-swa/setup-smalltalkCI@v1
+        id: smalltalkci
+        
         with:
-          action: coactions/setup-xvfb@v1.0.1
-          with: |
-            run: smalltalkci -s ${{ steps.smalltalkci.outputs.smalltalk-image }}
-          attempt_limit: 3
-
+          smalltalk-image: 'Pharo64-13'
+      - run: smalltalkci -s ${{ steps.smalltalkci.outputs.smalltalk-image }}
+        name: run tests
+        shell: bash
+        timeout-minutes: 15
 
 
         
